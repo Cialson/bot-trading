@@ -1,0 +1,112 @@
+<div class="concl warn">
+<h3>Conclusion — rédigée sur la base du calcul du 6 octobre 2026 (données jusqu'au 6 octobre 2026)</h3>
+<p class="muted">Les tableaux et graphiques du rapport se recalculent à chaque exécution ; ce texte, lui, est figé et
+doit être relu si les paramètres ou les données changent.</p>
+
+<h3>1. Le verdict, sans détour</h3>
+<ul>
+<li><b>La configuration de référence (x5, 10 tranches) n'est pas viable.</b> Elle est liquidée sur les trois actifs.
+En mode réinjection, on compte 2 ruines sur BTC (25/11/2018, 12/03/2020), 5 sur ETH (de mars 2018 à mai 2022) et 5 sur SOL,
+dont une le <b>6 février 2026</b>, en pleine période de « basse » volatilité. Hors échantillon (2024 →), elle gagne
+fortement sur BTC et ETH puis ruine SOL : c'est le profil classique d'une stratégie qui ramasse des pièces devant un rouleau compresseur.</li>
+<li><b>Aucun déclencheur ni aucun take profit ne sauve le levier x5 ou x4.</b> Les 15 déclencheurs et les 18 TP testés autour
+de x5 N10 subissent tous au moins une ruine sur l'historique. Avec le meilleur déclencheur et le meilleur TP, x4 et x5
+restent ruinés sur au moins deux actifs sur trois. <b>Le paramètre qui décide de tout est la chute absorbable</b>, donc le couple
+levier × tranches : 48 % pour x5 N10, contre 80 % pour x3 N20 et 95 % pour x2 N20.</li>
+<li><b>Seules x2 (toutes tailles) et x3 N20 passent 2017-2026 sans aucune ruine</b>, y compris en walk-forward et en 15 min.
+x3 N15 subit 1 ruine et x3 N10 en subit 3.</li>
+<li><b>Ce qui rend x3 N20 survivable change la nature de la stratégie.</b> La tranche 1 représente 5 % du capital × 3, soit 15 % de
+notionnel. Un TP de 2 % du capital exige donc environ +13 % de hausse. La position est ouverte <b>~99 % du temps</b>, avec des cycles
+de 2 semaines à 6 mois en moyenne et plus d'un an au maximum. Ce n'est plus du scalping de rebonds : c'est un long à levier modeste
+quasi permanent, qui se renforce dans les baisses et paie le funding en continu (≈ 4 500 $ sur BTC et ≈ 7 600 $ sur ETH sur
+9 ans pour 10 000 $ de départ).</li>
+<li><b>Rendement réaliste : décevant face au buy &amp; hold brut, meilleur en risque.</b>
+<ul>
+<li>Sur la période complète, les meilleures combinaisons font 15–17 %/an sur BTC, 23–26 % sur ETH et 49–51 % sur SOL, contre 41 %,
+29 % et 78 % pour le buy &amp; hold.</li>
+<li>Leurs drawdowns max sont de 25–54 % sur BTC, 66–80 % sur ETH et 36–52 % sur SOL, contre 84 %, 94 % et 97 % en buy &amp; hold.</li>
+<li>L'estimation la plus honnête est celle du <b>walk-forward</b> : paramètres resélectionnés tous les 6 mois sur les 24 mois
+précédents, puis testés sur la suite. Elle donne <b>+9,7 %/an sur BTC, +12,7 % sur ETH et +14,1 % sur SOL</b>, sans ruine, avec une pire
+fenêtre de test entre −9 % et −18 % selon l'actif.</li>
+</ul></li>
+<li><b>Les drawdowns sont très dépendants du chemin.</b> Le même réglage (D6 k1 / T1 2 % / x3 N20) donne −31 % de DD max sur BTC en
+simulation 1h et −79 % en 15 min : un cycle qui démarre quelques heures plus tôt se retrouve plein en haut d'un krach. Il faut se
+préparer à un <b>drawdown de 70–80 %</b> sur x3 N20, quel que soit le chiffre affiché pour une simulation donnée.</li>
+</ul>
+
+<h3>2. Robuste ou surajusté ?</h3>
+<ul>
+<li><b>Robuste</b> :
+<ul>
+<li>le levier bas avec beaucoup de tranches (x2 N15/N20, x3 N20) ;</li>
+<li>un TP net modeste (T1 2 % ou T3 dégressif 5 % − 0,5 %/tranche) ;</li>
+<li>le fait même de laisser les tranches s'empiler : aucune ruine, résultats stables entre 1h et 15 min (hors drawdown, voir plus haut),
+Monte Carlo favorable.</li>
+</ul></li>
+<li><b>Le choix du déclencheur est du bruit.</b> À x3 N20, les 15 déclencheurs donnent tous 9–12 % de CAGR moyen hors échantillon,
+et aucun n'est ruiné. Le walk-forward choisit un déclencheur différent presque à chaque fenêtre (D6 k0,5, k1 ou k2, D2 k0,75…).
+Les écarts de classement entre D1, D2 et D6 ne sont pas exploitables : prenez le plus simple.</li>
+<li><b>Artefacts à ne pas croire</b> :
+<ul>
+<li>D7 (filtre SMA 200) arrive premier autour de x5, simplement parce qu'il est moins souvent exposé et donc moins souvent liquidé.
+Il est dernier à x3 N20.</li>
+<li>x5 N20 sur SOL avec le meilleur déclencheur et TP affiche +190 %/an sans ruine, alors que la même grille avec D1 est ruinée :
+c'est de la chance de chemin.</li>
+<li>Les performances IS de SOL (Sharpe ~1,6–1,7) sont gonflées par la manie 2021 et retombent à ~0,55 hors échantillon sur
+presque toutes les configurations. C'est l'essentiel des 104 signalements « Sharpe OOS &lt; 50 % IS ».</li>
+</ul></li>
+<li><b>À exclure</b> :
+<ul>
+<li>T2 et T4[T2] (TP à k × ATR journalier) : la cible est trop lointaine, les cycles s'allongent, et l'on observe 2 à 3 ruines même à
+x3 N20.</li>
+<li>Le TP suiveur T4 n'apporte rien par rapport à T1/T3.</li>
+</ul></li>
+</ul>
+
+<h3>3. Ce que l'analyse dit vraiment de l'hypothèse « la volatilité baisse »</h3>
+<ul>
+<li><b>La baisse de la volatilité est réelle et statistiquement significative.</b> BTC passe de 83 % (2018) à 42–46 % (2025–2026),
+avec un Kendall τ = −0,72 (p = 0,006). La baisse est aussi significative sur ETH (p = 0,045) et sur SOL (161 % → 64 %, p = 0,017).</li>
+<li><b>Les krachs ne disparaissent pas pour autant.</b> La tendance des drawdowns annuels n'est pas significative (Kendall p = 0,12 à 0,47).
+La baisse 2025–2026, survenue dans le régime le plus calme de l'historique, atteint −54 % sur BTC, −68 % sur ETH et −75 % sur SOL
+(du pic au creux). Pour une entrée en 2025, la pire chute à 12 mois a été de −53 % (BTC), −69 % (ETH) et −76 % (SOL).</li>
+<li><b>Le seuil de x5 N10 (−48 %) reste franchi souvent.</b> Pour les dates de départ de 2025, l'horizon de 12 mois a vu le seuil franchi
+dans 25 % des cas sur BTC, 48 % sur ETH et 89 % sur SOL. Celui de x3 N20 (−80 %) ne l'a jamais été depuis 2023.</li>
+<li><b>Moins de volatilité veut aussi dire moins de gains.</b> Les configurations robustes gagnent davantage les années agitées
+(Spearman ρ = +0,58 à +0,79 sur BTC et ETH, significatif dans 5 cas sur 6). Leur croissance annuelle est 3 à 11 fois plus forte dans le quartile de vol le plus
+haut que dans le plus bas. Les ruines de x5 surviennent aussi sur des cycles démarrés en régime calme : la vol au moment de l'entrée ne protège pas.</li>
+<li><b>Stress test.</b> Les grands krachs remis à l'échelle de la vol des 12 derniers mois <b>ruinent encore x5 N10</b> :
+ETH en 2018 et 2022 (deux méthodes de mise à l'échelle), ETH en mars 2020 (méthode B), SOL en 2025–2026. x3 N20 survit à tout, sauf un cas
+(déclencheur D2, SOL 2022 remis à l'échelle A).</li>
+<li><b>Monte Carlo</b> (bootstrap par blocs des rendements depuis 2023, la période la plus calme). Probabilité de ruine à 3 ans :
+<ul>
+<li>x5 N10 : <b>14 % sur BTC, 51 % sur ETH, 68 % sur SOL</b> ;</li>
+<li>x3 N20 : 0,1 % sur BTC, 2–4 % sur ETH, ~5 % sur SOL ;</li>
+<li>x2 N20 : ≤ 0,4 %.</li>
+</ul></li>
+<li><b>Conclusion sur l'hypothèse.</b> La volatilité baisse bien, mais les chutes de 50 à 75 % restent courantes, même dans le régime actuel.
+Une échelle qui n'absorbe que 48 % n'est pas rendue sûre par cette baisse. Elle rend en revanche les configurations prudentes moins rentables.</li>
+</ul>
+
+<h3>4. Recommandation pour un premier passage en production (capital réduit)</h3>
+<ul>
+<li><b>Réglage</b> : <b>x2 N20</b> (chute absorbable ≈ 95 %) pour démarrer, au plus <b>x3 N20</b> (≈ 80 %), avec une marge de sécurité de 0,5 %.
+Déclencheur D1 (−2 % sous la clôture 1h précédente) ou D6 k1, au choix ; TP T1 2 % ou T3 5 % − 0,5 %.</li>
+<li><b>Actifs</b> : commencer par <b>BTC</b> (drawdowns et probabilité de ruine les plus faibles), éventuellement ETH. Éviter SOL à x3
+(≈ 5 % de ruine à 3 ans au Monte Carlo, drawdowns de 82–91 % même à x2).</li>
+<li><b>Capital</b> : 5 à 10 % de l'enveloppe visée. Envisager <code>capital_fraction_per_cycle &lt; 1</code>, c'est-à-dire garder une réserve hors
+du compte de marge, pour qu'une ruine ne soit pas totale.</li>
+<li><b>Attentes</b> : 5 à 15 %/an, une position ouverte en permanence, un drawdown possible de 50 à 80 %, et des années où le buy &amp; hold
+fera nettement mieux. Ce n'est pas un générateur de revenus réguliers.</li>
+<li><b>À vérifier sur Bybit EU avant d'engager de l'argent</b> :
+<ul>
+<li>la formule exacte de liquidation et les paliers de marge de maintenance pour votre notionnel ;</li>
+<li>si les ordres limites ouverts réservent de la marge en marge croisée (cela modifierait la liquidation intermédiaire) ;</li>
+<li>la taille minimale d'ordre (20 tranches sur un petit capital peuvent passer sous le minimum) ;</li>
+<li>le levier maximal autorisé ;</li>
+<li>le niveau réel du funding Bybit, proche mais différent de celui de Binance.</li>
+</ul></li>
+<li><b>Garde-fous</b> : une alerte dès que N − 3 tranches sont remplies, une liquidation recalculée en continu par le bot (frais et funding inclus),
+une phase de paper trading puis une montée progressive.</li>
+</ul>
+</div>

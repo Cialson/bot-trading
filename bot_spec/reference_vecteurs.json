@@ -1,0 +1,162 @@
+{
+  "echelle_entree_100_capital_10000": {
+    "prix": [
+      100.0,
+      75.753769,
+      65.303106,
+      59.007652,
+      54.635876,
+      51.348867,
+      48.748413,
+      46.616912,
+      44.823596,
+      43.284281
+    ],
+    "quantites": [
+      40.0,
+      52.8026534,
+      61.25282928,
+      67.7878188,
+      73.21196848,
+      77.89850577,
+      82.05395397,
+      85.80576945,
+      89.23871172,
+      92.41230143
+    ],
+    "liquidation_formule_apres_k_tranches": [
+      75.376884,
+      64.978215,
+      58.714081,
+      54.364055,
+      51.0934,
+      48.505883,
+      46.384987,
+      44.600593,
+      43.068936,
+      41.733197
+    ]
+  },
+  "baisse_encaissable_avec_mmr_et_marge": 0.582668,
+  "tp_exemples_capital_10000": [
+    {
+      "tranches_remplies": 1,
+      "quantite": 40.0,
+      "cout": 4000.0,
+      "frais_payes": 2.0,
+      "funding_paye": 0.0,
+      "cible_nette_usd": 200.0,
+      "prix_tp": 105.071014
+    },
+    {
+      "tranches_remplies": 2,
+      "quantite": 92.8026534,
+      "cout": 8000.0,
+      "frais_payes": 2.8,
+      "funding_paye": 0.0,
+      "cible_nette_usd": 200.0,
+      "prix_tp": 88.407396
+    },
+    {
+      "tranches_remplies": 3,
+      "quantite": 154.05548268,
+      "cout": 12000.0,
+      "frais_payes": 3.6,
+      "funding_paye": 0.0,
+      "cible_nette_usd": 200.0,
+      "prix_tp": 79.231463
+    }
+  ],
+  "stop_final_exemples_entree_100_capital_10000": [
+    {
+      "tranches_remplies": 1,
+      "quantite": 40.0,
+      "cout": 4000.0,
+      "frais_payes": 2.0,
+      "funding_paye": 0.0,
+      "liquidation_cycle": null,
+      "stop_final": null
+    },
+    {
+      "tranches_remplies": 2,
+      "quantite": 92.8026534,
+      "cout": 8000.0,
+      "frais_payes": 2.8,
+      "funding_paye": 0.0,
+      "liquidation_cycle": null,
+      "stop_final": null
+    },
+    {
+      "tranches_remplies": 3,
+      "quantite": 154.05548268,
+      "cout": 12000.0,
+      "frais_payes": 3.6,
+      "funding_paye": 0.0,
+      "liquidation_cycle": 13.071059,
+      "stop_final": 13.136415
+    },
+    {
+      "tranches_remplies": 4,
+      "quantite": 221.84330148,
+      "cout": 16000.0,
+      "frais_payes": 4.4,
+      "funding_paye": 0.0,
+      "liquidation_cycle": 27.201961,
+      "stop_final": 27.337971
+    },
+    {
+      "tranches_remplies": 5,
+      "quantite": 295.05526996,
+      "cout": 20000.0,
+      "frais_payes": 5.2,
+      "funding_paye": 0.0,
+      "liquidation_cycle": 34.079979,
+      "stop_final": 34.250379
+    },
+    {
+      "tranches_remplies": 6,
+      "quantite": 372.95377572,
+      "cout": 24000.0,
+      "frais_payes": 6.0,
+      "funding_paye": 0.0,
+      "liquidation_cycle": 37.742967,
+      "stop_final": 37.931681
+    },
+    {
+      "tranches_remplies": 7,
+      "quantite": 455.00772969,
+      "cout": 28000.0,
+      "frais_payes": 6.8,
+      "funding_paye": 0.0,
+      "liquidation_cycle": 39.77358,
+      "stop_final": 39.972448
+    },
+    {
+      "tranches_remplies": 8,
+      "quantite": 540.81349914,
+      "cout": 32000.0,
+      "frais_payes": 7.6,
+      "funding_paye": 0.0,
+      "liquidation_cycle": 40.898001,
+      "stop_final": 41.102491
+    },
+    {
+      "tranches_remplies": 9,
+      "quantite": 630.05221086,
+      "cout": 36000.0,
+      "frais_payes": 8.4,
+      "funding_paye": 0.0,
+      "liquidation_cycle": 41.48719,
+      "stop_final": 41.694625
+    },
+    {
+      "tranches_remplies": 10,
+      "quantite": 722.46451228,
+      "cout": 40000.0,
+      "frais_payes": 9.2,
+      "funding_paye": 0.0,
+      "liquidation_cycle": 41.745995,
+      "stop_final": 41.954725
+    }
+  ]
+}

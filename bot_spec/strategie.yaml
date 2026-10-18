@@ -1,0 +1,47 @@
+# Paramètres de la stratégie de production (voir SPEC_BOT.md)
+plateforme:
+  nom: Bybit EU
+  api: v5
+  categorie: linear
+  symbole: SOLUSDT
+  symbole_regime: BTCUSDT        # bougies journalières, catégorie spot de préférence
+  compte: sous-compte dédié, compte unifié, marge croisée, mode one-way
+  levier_plateforme: 10           # plafond Bybit en marge croisée ; ne sert pas à calculer les quantités
+actif: SOL
+sens: long
+regime:
+  source: BTC
+  type: sma_journaliere          # clôture journalière UTC > SMA des clôtures
+  periode: 200
+  application: lendemain_00h_utc # état du jour J appliqué de J+1 00:00 à J+2 00:00
+  coupure: fermeture_au_marche
+echelle:
+  levier: 4
+  tranches: 10
+  marge_securite: 0.005          # tranche k+1 = liq_k × (1 + 0,005)
+  mmr_suppose: 0.005             # à remplacer par la MMR Bybit du palier de risque (contrôle uniquement)
+entree:
+  type: D6
+  baisse_vs_cloture_horaire: 0.02
+  reentree_apres_tp_atr: 1.0     # niveau = prix de sortie − 1 × ATR(14, 1 h, Wilder)
+  delai_apres_sortie_heures: 1
+prise_de_profit:
+  type: nette_fixe
+  cible: 0.02                    # 2 % du capital du cycle, frais et funding déduits
+  recalcul: apres_chaque_tranche_et_chaque_funding
+anti_sommet:
+  fenetre_heures: 168            # plus bas des 168 dernières bougies 1 h clôturées
+  hausse_max: 0.50
+  taille_si_actif: 0.5           # C = 0,5 × équité ; l'autre moitié reste sur le compte, protégée par le stop final
+stop_loss_final:
+  base: liquidation_du_cycle     # (cout − (C − frais − funding)) / (qte × (1 − 0,005)), collatéral = C seulement
+  marge_au_dessus: 0.005         # stop = liq_cycle × 1,005 ; aucun stop tant que liq_cycle <= 0
+  declenchement: MarkPrice
+  type: marche_reduce_only_toute_la_position
+  recalcul: apres_chaque_tranche_et_chaque_funding
+capital:
+  mode: compose                  # C = équité totale à l'ouverture du cycle
+frais_supposes:
+  limite: 0.0002
+  marche: 0.0005
+  glissement_marche: 0.0005

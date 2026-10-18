@@ -1,0 +1,68 @@
+<div class="concl warn">
+<h3>Conclusion — palmarès depuis le 1er septembre 2022 (calcul du 6 octobre 2026)</h3>
+<p class="muted">1 728 stratégies testées : long permanent, long filtré par 5 régimes, bascule long/short. Texte figé ; les
+tableaux se recalculent.</p>
+
+<h3>1. Les meilleures performances brutes : spectaculaires, mais liées à la date de départ</h3>
+<ul>
+<li><b>N°1 brut : long permanent sans filtre, D6 k1 / TP 2 % / x5 N15.</b> Il fait +79 %/an en moyenne (BTC +26 %, ETH +50 %,
+SOL +161 %), avec un drawdown max de −70 %, sans ruine depuis septembre 2022, et +56 %/an hors échantillon.
+<ul>
+<li>Démarré <b>entre janvier et mai 2022, il est liquidé sur les trois actifs</b> (20 % des dates de départ testées).</li>
+<li>Sur l'historique complet, il est liquidé 3 fois sur BTC, 4 sur ETH et 3 sur SOL.</li>
+<li>Sa performance tient donc presque entièrement au choix de démarrer après le krach.</li>
+</ul></li>
+<li><b>Meilleur brut avec un filtre temps réel : long filtré par la SMA 50 semaines de BTC, D6 k1 / TP 2 % / x5 N10.</b>
+Il fait +60 %/an (BTC +21 %, ETH +40 %, SOL +121 %), avec un drawdown de −54 %. Il n'est ruiné pour aucune date de départ entre 2022 et
+2024 : le filtre neutralise bien le marché baissier de 2022. Mais sur l'historique antérieur, il est liquidé sur les trois actifs
+(krachs de mars 2020 et mai 2021, en plein marché haussier).</li>
+<li><b>Le choix de septembre 2022 déplace mécaniquement la sélection vers x5.</b> Le classement levier × tranches place x5 N20 et
+x5 N15 en tête, alors que x2–x3 dominaient avec un départ en 2017 ou en janvier 2022. Le Monte Carlo, tiré pourtant dans cette période
+favorable, donne pour les meilleurs x5 sans filtre une probabilité de ruine à 3 ans de 11 à 23 % sur BTC, 39 à 67 % sur ETH et
+44 à 75 % sur SOL.</li>
+</ul>
+
+<h3>2. Les meilleures performances qui résistent aux contrôles</h3>
+<ul>
+<li>Sur 1 728 stratégies, 1 450 ne sont pas ruinées depuis septembre 2022, mais <b>seulement 925 survivent aussi à tout l'historique</b>
+(2017 → pour BTC/ETH, 2020 → pour SOL).</li>
+<li><b>Carte du voisinage</b> (part des 9 variantes de déclencheur × TP qui survivent partout) :
+<ul>
+<li>avec un filtre réaliste (SMA 200 j, SMA 50 semaines ou EMA 21 semaines de BTC), <b>100 %</b> des variantes survivent en x2, x3,
+x4 N15, x4 N20 et x5 N20 ;</li>
+<li><b>0 %</b> en x5 N10 et x5 N15 ;</li>
+<li>sans filtre, seuls x2 et x3 N20 sont sûrs.</li>
+</ul>
+Le nombre de tranches compte autant que le levier.</li>
+<li><b>Meilleur candidat robuste réaliste : long filtré par la SMA 50 semaines de BTC, D1 −2 % / TP 2 % / x4 N15.</b>
+<ul>
+<li>Depuis septembre 2022 : +21 %/an en moyenne (BTC +9 %, ETH +18 %, SOL +37 %), drawdown max −49 %.</li>
+<li>Hors échantillon : +18 %/an (minimum +8 %).</li>
+<li>Sur l'historique complet : +43 %/an en moyenne (minimum +12 %), aucune ruine, drawdown max −49 %.</li>
+<li>Ses 8 variantes voisines survivent toutes.</li>
+</ul>
+La SMA 200 j de BTC en x4 N15 / x5 N20 donne des résultats proches (+15 à +18 %/an médian, drawdown historique −61 %).</li>
+<li><b>Attention aux survivants « de justesse »</b> : x5 N20 avec la SMA 50 semaines a le meilleur CAGR médian des zones sûres (+23 %/an),
+mais un drawdown historique médian de <b>−83 %</b>. Il a survécu, mais sans marge.</li>
+</ul>
+
+<h3>3. Comparaison honnête</h3>
+<ul>
+<li>Depuis septembre 2022, quasiment au plus bas du marché, le <b>buy &amp; hold</b> fait +42 %/an (BTC), +14 % (ETH) et +39 % (SOL), avec
+des drawdowns de −54 % (BTC), −69 % (ETH) et −79 % (SOL). Le spot détenu en régime haussier (SMA 200 j de BTC) fait +37 %, +29 % et +52 %/an.</li>
+<li>Les stratégies robustes (+15 à +21 %/an) font <b>moins</b> que le spot sur BTC et SOL, et mieux sur ETH, avec des drawdowns plus
+faibles. Seules les versions x5 non robustes battent le spot partout.</li>
+<li><b>La bascule n'apporte rien de plus que le long filtré.</b> Le short x2 N20 ne change presque rien au rendement. Le short x3 N20
+ou plus se fait liquider (rebonds de SOL de janvier 2023, de mai 2025 et de l'été 2026). Avec le golden cross, la bascule échoue
+pour toutes les variantes.</li>
+</ul>
+
+<h3>4. Recommandation</h3>
+<ul>
+<li>Démarrer l'analyse en septembre 2022 ne doit pas servir à justifier x5 N10 : c'est précisément le réglage qui ne survit jamais
+au reste de l'historique.</li>
+<li>Réglage recommandé pour un premier passage en production : <b>filtre SMA 50 semaines ou SMA 200 j de BTC, long x4 N15 ou x4 N20,
+fermeture au marché à chaque coupure, pas de short (ou x2 N20 au maximum)</b>, en commençant par BTC et ETH avec un capital réduit.</li>
+<li>Attentes réalistes : 10 à 25 %/an selon l'actif, un drawdown possible de −50 %, et des années où le simple spot fera mieux.</li>
+</ul>
+</div>

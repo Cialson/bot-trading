@@ -1,0 +1,45 @@
+# Surcharge : simulations à partir du 1er septembre 2022 (après le krach Terra/Luna et le bear du printemps 2022).
+# ATTENTION : date choisie a posteriori pour exclure des ruines -> biais de sélection. Le rapport palmarès
+# mesure ce biais (sensibilité à la date de départ, comportement hors période).
+#   python -m dixiemes run     --config config/depuis_sept2022.yaml
+#   python -m dixiemes report  --config config/depuis_sept2022.yaml
+#   python -m dixiemes bull    --config config/depuis_sept2022.yaml
+#   python -m dixiemes switch  --config config/depuis_sept2022.yaml
+#   python -m dixiemes best    --config config/depuis_sept2022.yaml
+simulation:
+  start: "2022-09-01"
+
+validation:
+  in_sample_end: "2024-06-30 23:00"
+  out_sample_start: "2024-07-01"
+  walk_forward:
+    train_months: 12
+    test_months: 6
+    step_months: 6
+
+volatility:
+  stress:
+    episodes:
+      - {name: "Bear 2022 (hors période)", start: "2022-01-15", end: "2022-12-31"}
+      - {name: "Krach FTX nov. 2022", start: "2022-11-01", end: "2022-12-31"}
+      - {name: "Baisse 2025-2026", start: "2025-10-01", end: null}
+
+montecarlo:
+  start: "2022-09-01"
+
+runtime:
+  results_dir: results_2022_09
+  report_path: reports/rapport_backtest_2022_09.html
+  conclusion_path: reports/conclusion_2022_09_commune.html
+
+regimes:
+  bull_report_path: reports/rapport_haussier_2022_09.html
+  bull_conclusion_path: reports/conclusion_2022_09_commune.html
+
+switch:
+  report_path: reports/rapport_bascule_2022_09.html
+  conclusion_path: reports/conclusion_2022_09_commune.html
+
+best:
+  report_path: reports/rapport_palmares_2022_09.html
+  conclusion_path: reports/conclusion_palmares_2022_09.html

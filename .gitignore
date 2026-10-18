@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+data/*.parquet
+results/
+results_2022/
+results_2022_09/
+reports/*.html
+!reports/conclusion*.html
+.env
+*.env

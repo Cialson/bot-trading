@@ -1,0 +1,38 @@
+# Surcharge : simulations à partir du 1er janvier 2022 uniquement.
+# Les indicateurs restent calculés sur tout l'historique (pas de perte d'amorçage).
+#   python -m dixiemes run    --config config/depuis_2022.yaml
+#   python -m dixiemes report --config config/depuis_2022.yaml
+#   python -m dixiemes bull   --config config/depuis_2022.yaml
+#   python -m dixiemes switch --config config/depuis_2022.yaml
+simulation:
+  start: "2022-01-01"
+
+validation:
+  in_sample_end: "2024-06-30 23:00"
+  out_sample_start: "2024-07-01"
+  walk_forward:
+    train_months: 18
+    test_months: 6
+    step_months: 6
+
+volatility:
+  stress:
+    episodes:
+      - {name: "Bear 2022", start: "2022-01-15", end: "2022-12-31"}
+      - {name: "Baisse 2025-2026", start: "2025-10-01", end: null}
+
+montecarlo:
+  start: "2022-01-01"
+
+runtime:
+  results_dir: results_2022
+  report_path: reports/rapport_backtest_2022.html
+  conclusion_path: reports/conclusion_2022.html
+
+regimes:
+  bull_report_path: reports/rapport_haussier_2022.html
+  bull_conclusion_path: reports/conclusion_haussier_2022.html
+
+switch:
+  report_path: reports/rapport_bascule_2022.html
+  conclusion_path: reports/conclusion_bascule_2022.html

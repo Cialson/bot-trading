@@ -1,0 +1,186 @@
+# =============================================================================
+# Configuration du backtest de la stratégie des « dixièmes »
+# Tous les paramètres sont modifiables ici sans toucher au code.
+# Un fichier de surcharge peut être passé avec --config mon_fichier.yaml
+# (fusion récursive avec ce fichier).
+# =============================================================================
+
+data:
+  cache_dir: data
+  source: binance_vision          # fichiers publics Binance + API REST pour la fin
+  assets:
+    BTC: {symbol: BTCUSDT, start: "2017-08"}
+    ETH: {symbol: ETHUSDT, start: "2017-08"}
+    SOL: {symbol: SOLUSDT, start: "2020-08"}
+  timeframes: ["1h", "15m"]       # 1h = simulation ; 15m = contrôle de sensibilité
+  funding_start: "2019-09-01"     # début de l'historique funding Binance USDT-M
+  end: null                       # null = jusqu'à aujourd'hui
+
+simulation:
+  timeframe: "1h"                 # timeframe d'exécution du moteur
+  initial_capital: 10000.0        # USD, par actif
+  capital_fraction_per_cycle: 1.0 # part du capital engagée dans un cycle (le reste est hors du compte de marge)
+  fixed_stake: null               # USD : mise fixe par cycle, min(équité, mise) ; le surplus est mis de côté (prioritaire sur la fraction)
+  on_ruin: stop                   # stop | reinject (réinjecte le capital initial, utilisé pour compter les ruines)
+
+costs:
+  fee_limit: 0.0002               # 0,02 % par ordre limite (tranches 2..N, TP)
+  fee_market: 0.0005              # 0,05 % par ordre au marché (tranche 1, stops suiveurs)
+  slippage_market: 0.0005         # 0,05 % sur les ordres au marché
+  slippage_liquidation: 0.01      # 1 % de glissement en cas de liquidation
+  ruin_loses_all_engaged: true    # liquidation totale = tout le capital du cycle est perdu
+  maintenance_margin_rate: 0.005  # 0,5 %
+  funding_source: binance         # binance | constant
+  funding_default_annual: 0.10    # 10 %/an payé par les longs (avant l'historique ou si constant)
+
+# --- configuration de référence (étape 1) -----------------------------------
+reference:
+  trigger: {type: D1, ref: prev_close, drop: 0.02}
+  tp: {type: T1, target: 0.02}
+  leverage: 5
+  n_tranches: 10
+  safety_margin: 0.005            # marge de sécurité au-dessus de la liquidation (0,5 %)
+
+# --- variantes (étape 2 : une dimension à la fois) ----------------------------
+variants:
+  triggers:
+    - {type: D1, ref: prev_close, drop: 0.02}
+    - {type: D1, ref: high24, drop: 0.02}
+    - {type: D2, k: 0.75}
+    - {type: D2, k: 1.0}
+    - {type: D2, k: 1.5}
+    - {type: D3, tf: "1h"}
+    - {type: D3, tf: "4h"}
+    - {type: D4}
+    - {type: D5, k: 1.0}
+    - {type: D5, k: 1.5}
+    - {type: D5, k: 2.0}
+    - {type: D6, k: 0.5}
+    - {type: D6, k: 1.0}
+    - {type: D6, k: 2.0}
+    - {type: D7, ref: prev_close, drop: 0.02}
+  tps:
+    - {type: T1, target: 0.01}
+    - {type: T1, target: 0.02}
+    - {type: T1, target: 0.03}
+    - {type: T1, target: 0.05}
+    - {type: T2, k: 1.0}
+    - {type: T2, k: 1.5}
+    - {type: T2, k: 2.0}
+    - {type: T2, k: 3.0}
+    - {type: T3, initial: 0.03, reduction: 0.0025}
+    - {type: T3, initial: 0.03, reduction: 0.005}
+    - {type: T3, initial: 0.05, reduction: 0.005}
+    - {type: T3, initial: 0.05, reduction: 0.01}
+    - {type: T4, base: {type: T2, k: 1.0}, m: 0.5}
+    - {type: T4, base: {type: T2, k: 1.0}, m: 1.0}
+    - {type: T4, base: {type: T2, k: 1.0}, m: 1.5}
+    - {type: T4, base: {type: T3, initial: 0.03, reduction: 0.005}, m: 0.5}
+    - {type: T4, base: {type: T3, initial: 0.03, reduction: 0.005}, m: 1.0}
+    - {type: T4, base: {type: T3, initial: 0.03, reduction: 0.005}, m: 1.5}
+  leverages: [2, 3, 4, 5]
+  n_tranches: [10, 15, 20]
+
+tp_options:
+  t3_floor_net: 0.005             # plancher T3 = point mort + 0,5 % du capital
+  trail_atr_tf: "1h"              # ATR utilisé pour le stop suiveur (1h ou 1d)
+  trail_floor_net: 0.005          # le stop suiveur ne descend pas sous point mort + 0,5 %
+
+# --- étape 3 -----------------------------------------------------------------
+combine:
+  top_k: 4                        # meilleures options retenues par dimension (3 à 5)
+  # Étape 2 bis : si la référence est ruinée, rejouer les dimensions déclencheur
+  # et TP autour du meilleur couple levier × tranches (choisi en IS).
+  reanchor_on_best_lev_n: true
+
+# --- sélection / robustesse --------------------------------------------------
+selection:
+  # score = agrégat sur les actifs du Calmar (plafonné à 10) − pénalité × ruines
+  aggregate: min                  # min (robuste : tenir sur tous les actifs) | median
+  ruin_penalty: 100.0
+
+validation:
+  in_sample_end: "2023-12-31 23:00"
+  out_sample_start: "2024-01-01"
+  collapse_rules:
+    sharpe_ratio_min: 0.5         # Sharpe OOS < 50 % du Sharpe IS -> effondrement
+    oos_return_negative: true     # IS positif et OOS négatif -> effondrement
+  walk_forward:
+    train_months: 24
+    test_months: 6
+    step_months: 6
+
+# --- analyse de volatilité ---------------------------------------------------
+volatility:
+  horizons_months: [3, 6, 12]
+  regime_window_days: 30          # vol réalisée glissante pour les quartiles de régime
+  stress:
+    reference_window_days: 365    # « volatilité actuelle » = 12 derniers mois
+    warmup_days: 250
+    episodes:
+      - {name: "Krach 2018", start: "2018-01-01", end: "2018-12-31"}
+      - {name: "Covid mars 2020", start: "2020-02-10", end: "2020-04-30"}
+      - {name: "Bear 2022", start: "2021-11-01", end: "2022-12-31"}
+      - {name: "Baisse 2025-2026", start: "2025-10-01", end: null}
+
+montecarlo:
+  start: "2023-01-01"
+  block_days: 7
+  n_paths: 1000
+  horizon_years: 3
+  seed: 42
+  n_configs: 5                    # meilleures configurations testées
+
+runtime:
+  n_jobs: -1
+  results_dir: results
+  report_path: reports/rapport_backtest.html
+
+# --- régimes haussier / baissier (python -m dixiemes bull) --------------------
+regimes:
+  # Calendrier « consensus » des cycles du marché crypto, daté a posteriori sur
+  # BTC (creux -> pic, clôtures journalières). Modifiable : mettez vos propres dates.
+  macro_bull_periods:
+    - ["2015-01-14", "2017-12-16"]   # tronquée par le début des données (août 2017)
+    - ["2018-12-15", "2021-11-08"]
+    - ["2022-11-21", "2025-10-06"]
+  delays_in_days: [0, 30, 90]        # activation tardive après le creux
+  delays_out_days: [0, 30, 60, 90]   # coupure tardive après le pic
+  zigzag_threshold: 0.5              # jambes haussières de l'actif (borne supérieure irréaliste)
+  exit_mode: close                   # close : position fermée au marché à la coupure | finish
+  indicator_sources: [BTC, own]      # régime calculé sur BTC (marché) ou sur l'actif lui-même
+  indicators:
+    - {name: "SMA 200 j", type: sma, n: 200}
+    - {name: "SMA 200 j (confirm. 7 j)", type: sma, n: 200, confirm: 7}
+    - {name: "Golden cross 50/200 j", type: cross, fast: 50, slow: 200}
+    - {name: "EMA 21 sem.", type: ema_w, n: 21}
+    - {name: "SMA 50 sem.", type: sma_w, n: 50}
+    - {name: "Momentum 12 mois", type: momentum, days: 365}
+  short_preview_horizons_months: [3, 6, 12]
+  bull_report_path: reports/rapport_haussier.html
+
+# --- bascule long / short (python -m dixiemes switch) --------------------------
+switch:
+  # Régimes approfondis (grille asymétrique long × short, déclencheurs/TP du short)
+  main_regimes: ["SMA 200 j [BTC]", "EMA 21 sem. [BTC]", "Macro +30j / +30j"]
+  macro_delays: [[0, 0], [30, 30], [90, 90]]
+  report_path: reports/rapport_bascule.html
+  conclusion_path: reports/conclusion_bascule.html
+
+# --- palmarès des meilleures performances (python -m dixiemes best) --------------
+best:
+  triggers:
+    - {type: D1, ref: prev_close, drop: 0.02}
+    - {type: D5, k: 1.0}
+    - {type: D6, k: 1.0}
+  tps:
+    - {type: T1, target: 0.02}
+    - {type: T1, target: 0.05}
+    - {type: T3, initial: 0.05, reduction: 0.005}
+  regimes: ["SMA 200 j [BTC]", "EMA 21 sem. [BTC]", "SMA 50 sem. [BTC]", "Golden cross 50/200 j [BTC]",
+            "Macro +30j / +30j"]
+  short_ladders: [[2, 20], [3, 20]]     # échelles short testées en bascule
+  # contrôles de robustesse : meilleure config brute + meilleure robuste de chaque famille
+  start_dates: {first: "2022-01-01", last: "2024-01-01"}   # sensibilité à la date de départ (mensuelle)
+  report_path: reports/rapport_palmares.html
+  conclusion_path: reports/conclusion_palmares.html
