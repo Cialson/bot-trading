@@ -1,0 +1,64 @@
+Contexte
+--------
+Ce dépôt contient le backtest d'une stratégie de trading (package dixiemes/) et la spécification
+complète du bot de production dans bot_spec/. Tu tournes sur un Raspberry Pi. Ta mission : coder ce bot
+en Python pour Bybit EU (API V5, perpétuel linéaire SOLUSDT), en suivant EXACTEMENT
+bot_spec/SPEC_BOT.md. En cas de doute sur une formule, la référence est le code du backtest
+(dixiemes/ladder.py, dixiemes/engine.py, dixiemes/signals.py, dixiemes/regimes.py), jamais ton intuition.
+Ne change aucun paramètre de la stratégie et n'ajoute aucune règle de trading qui ne figure pas dans la spécification.
+
+Commence par lire bot_spec/SPEC_BOT.md en entier, puis bot_spec/strategie.yaml, CLAUDE.md et les fichiers
+de référence de bot_spec/.
+
+Règles de sécurité (non négociables)
+------------------------------------
+- Ne lis jamais, n'affiche jamais et ne commite jamais le fichier .env ni aucune clé API. Le code lit les clés
+  depuis des variables d'environnement ; crée seulement un .env.example avec des valeurs factices.
+- Le mode par défaut du bot est --dry-run (aucun ordre envoyé). Le mode réel exige une option explicite
+  (--live) ET une confirmation dans la configuration. N'exécute jamais toi-même le bot en mode réel.
+- Aucune permission de retrait n'est nécessaire : ne code aucun retrait.
+- Travaille sur une branche git « bot », avec un commit par étape. Ne pousse pas sans me le demander.
+
+Plan de travail : arrête-toi et fais-moi un compte rendu à la fin de CHAQUE étape
+--------------------------------------------------------------------------------
+Étape 1 — Vérifications Bybit (section 9 de la spécification).
+  Pour chacun des 12 points, cherche la réponse dans la documentation officielle de l'API Bybit V5
+  (bybit-exchange.github.io/docs/v5) et note-la avec sa source dans bot_spec/VERIFICATIONS.md.
+  Ce qui dépend de mon compte (accès aux perpétuels pour Bybit EU, URL de l'API EU, levier x10 en marge
+  croisée sur SOLUSDT, frais de mon niveau, testnet ou compte démo) : liste-le comme questions pour moi,
+  ne le suppose pas.
+  Signale-moi tout point qui contredit la spécification.
+  STOP : attends mes réponses avant l'étape 2.
+
+Étape 2 — Environnement.
+  Environnement virtuel Python, requirements séparés pour le bot (léger) et pour les tests de comparaison
+  avec le backtest (numpy, pandas, numba…). Si numba ne s'installe pas sur le Pi, dis-le : la comparaison
+  se fera alors avec les CSV de référence seulement.
+
+Étape 3 — Cœur de stratégie, sans réseau.
+  bot/strategy.py : logique pure (état + bougies + compte -> ordres voulus). Elle couvre le régime BTC,
+  l'anti-sommet, l'entrée D6, l'échelle, la prise de profit, le stop final (§ 7 bis), les fermetures et
+  les arrondis aux pas du contrat.
+  Tests unitaires contre reference_vecteurs.json, reference_regime_BTC.csv et reference_demi_taille_SOL.csv.
+
+Étape 4 — Rejeu historique (§ 11.2).
+  bot/replay.py rejoue strategy.py sur les bougies Binance 1 h depuis le 2022-09-01 (python -m dixiemes download).
+  Il doit retrouver les 136 cycles de reference_cycles_SOL.csv et une équité finale d'environ 49 961 $.
+  Présente-moi un tableau des écarts. Ne passe pas à la suite tant qu'ils ne sont pas expliqués.
+
+Étape 5 — Connexion à Bybit.
+  bot/exchange.py : seul module qui parle à l'API (REST + websocket, signatures, réessais, limites de requêtes,
+  identifiants d'ordre client déterministes). Puis state.py (SQLite), runner.py, notify.py (Telegram),
+  réconciliation au démarrage, arrêt d'urgence, alertes du § 8.
+  Tests avec des réponses d'API simulées. Ensuite, sur le testnet ou le compte démo si disponible : pose,
+  modification et annulation des tranches, de la prise de profit et du stop final, puis reprise après un
+  redémarrage forcé.
+  À cette étape, demande-moi de créer la clé API (sous-compte dédié, sans retrait) et de remplir le .env moi-même.
+
+Étape 6 — Exploitation sur le Pi.
+  Service systemd (redémarrage automatique), journaux rotatifs, vérification de la synchronisation NTP,
+  et un README_BOT.md : installation, démarrage, arrêt d'urgence, lecture des journaux, réaction aux alertes.
+  Le bot démarre en --dry-run ; je le ferai tourner 2 à 4 semaines avant de passer en réel avec un petit capital.
+
+Pour chaque étape, ton compte rendu dit : ce qui est fait, les tests qui passent, ce qui reste incertain,
+et ce que tu attends de moi.
