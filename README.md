@@ -23,6 +23,11 @@ un levier L :
    par exemple 2 % de C. Un nouveau cycle peut alors s'ouvrir.
 4. Si le prix descend jusqu'à la liquidation de la position complète, le cycle est **ruiné** : tout C est perdu.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/echelle_dark.png">
+  <img alt="Échelle x4 à 10 tranches pour une entrée à 100 : tranches de 100 à 43,3, prix moyen final 55,4, liquidation finale 41,7, soit une baisse encaissable de 58,3 %" src="docs/img/echelle_light.png">
+</picture>
+
 Le levier et le nombre de tranches fixent la baisse que l'échelle peut encaisser. Sans frais ni MMR,
 x5 encaisse 49,8 % de baisse avec 10 tranches, 54,4 % avec 15 et 57,5 % avec 20. Toute la question est de
 savoir si les krachs de la crypto dépassent ce seuil, et à quelle fréquence.
@@ -34,7 +39,7 @@ Hypothèses prudentes : ordre intra-bougie le plus défavorable, pas de TP dans 
 remplit, glissement de 1 % sur les liquidations. Sélection toujours faite sur l'in-sample.
 
 - **Sur tout l'historique, les réglages agressifs sont ruinés.** x5 N10 est liquidé sur BTC, ETH et SOL.
-  Seuls x2 et x3 avec 20 tranches survivent de 2017 à 2026.
+  En long permanent, seuls x2 (quel que soit le nombre de tranches) et x3 N20 survivent de 2017 à 2026.
 - **Le choix du déclencheur compte peu** : les écarts entre D1 et D7 sont du même ordre que le bruit.
 - **La volatilité a baissé, mais les chutes de 50 à 75 % existent toujours**, y compris en 2025-2026.
 - **Un filtre de régime aide.** N'ouvrir de cycle que lorsque BTC clôture au-dessus de sa SMA 200 jours
@@ -45,6 +50,13 @@ remplit, glissement de 1 % sur les liquidations. Sélection toujours faite sur l
   mais aucune de ces variantes ne survit sur l'historique complet. Le palmarès (`best`) le rend visible :
   survivants, sensibilité à la date de départ, solidité du voisinage de paramètres.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/survie_dark.png">
+  <img alt="Part des variantes sans liquidation sur 2017-2026, par levier et nombre de tranches. Long permanent : x2 survit toujours, x3 seulement avec 20 tranches (22 % avec 15), x4 et x5 jamais. Avec le filtre SMA 200 j de BTC : x2 et x3 survivent toujours, x4 N10 à 89 %, x4 N15 et N20 à 100 %, x5 seulement avec 20 tranches." src="docs/img/survie_light.png">
+</picture>
+
+Le filtre de régime élargit nettement la zone viable, mais x5 N10 reste liquidé dans tous les cas.
+
 ### Stratégie retenue pour la production
 
 SOL, x4, 10 tranches, déclencheur D6 (−2 % puis réentrée après TP), TP net de 2 %, actif seulement si
@@ -53,9 +65,18 @@ BTC est au-dessus de sa SMA 200 jours, **demi-taille** si SOL a monté de plus d
 Du 1er septembre 2022 au 6 octobre 2026, avec 10 000 $ au départ : **+400 %** (environ +48 %/an),
 pire baisse −37 %, 136 cycles, 90 % de cycles gagnants, aucune liquidation.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/equite_dark.png">
+  <img alt="Équité depuis septembre 2022 : stratégie retenue 49 961 $ (+400 %, pire baisse −37 %), sans demi-taille 52 603 $ (+426 %, pire baisse −74 %), SOL détenu 38 374 $ (+282 %, pire baisse −79 %)" src="docs/img/equite_light.png">
+</picture>
+
 Risque connu : le 19 janvier 2025, un cycle ouvert au sommet (281 $) a subi −55 %, à 3 points de la baisse
-encaissable (58,3 %). Une chute un peu plus forte aurait coûté le capital du cycle. La demi-taille limitait
-alors la perte à la moitié du compte.
+encaissable (58,3 %). Une chute un peu plus forte aurait coûté le capital du cycle. C'est le creux de
+mars 2025 visible sur la courbe : sans la demi-taille, le compte perd 74 % ; avec, 37 %. La demi-taille
+coûte un peu de rendement (+400 % au lieu de +426 %) pour diviser la pire baisse par deux.
+
+Cette période de départ a été choisie après coup, ce qui introduit un biais de sélection : la carte de
+survie ci-dessus est le garde-fou.
 
 La spécification complète du bot (ordres, stop final, réconciliation, alertes, vecteurs de test) est dans
 [bot_spec/SPEC_BOT.md](bot_spec/SPEC_BOT.md).
@@ -107,6 +128,7 @@ python -m dixiemes best   --config config/depuis_sept2022.yaml
 python -m dixiemes.production --config config/bybit_spot_sept2022.yaml
 
 python -m pytest                # tests unitaires
+python docs/figures.py          # figures du README -> docs/img/ (après download et best)
 ```
 
 Options : `--config mon_fichier.yaml` (surcharge fusionnée avec `config/default.yaml`),
@@ -208,6 +230,7 @@ dixiemes/best.py             palmarès : 1 728 stratégies, survivants, voisinag
 dixiemes/report_best.py      rapport HTML du palmarès
 dixiemes/production.py       stratégie de production + grille + sensibilité spot sur marge
 bot_spec/                    spécification du bot + fichiers de référence (cycles, régime, vecteurs de test)
+docs/figures.py              figures du README (versions claire et sombre) -> docs/img/
 tests/                       tests unitaires
 reports/conclusion*.html     conclusions rédigées, insérées dans les rapports
 ```
