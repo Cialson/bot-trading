@@ -156,3 +156,19 @@ def tp_price_side(qty, cost, fees, funding, target_net, fee_exit, s):
 @njit(cache=True)
 def net_pnl_side(price, qty, cost, fees, funding, fee_exit, s):
     return s * (qty * price - cost) - qty * price * fee_exit - fees - funding
+
+
+# --------------------------------------------------------------------------- #
+# Spot sur marge croisée (compte unifié Bybit)
+#
+# Long : le compte détient qté SOL (valeur V = qté × P, décote cr) et un solde
+# USDC = C − coût − frais − intérêts, négatif dès que C est dépensé (dette D).
+# Taux de marge de maintien du compte = mmr_emprunt × D / (cr × V − D) ;
+# liquidation quand il atteint θ  =>  P = D (1 + mmr_emprunt/θ) / (cr × qté).
+# C'est la formule long ci-dessus avec 1 − MMR_eff = cr / (1 + mmr_emprunt/θ).
+# Short : on emprunte du SOL (dette qté × P, MM = mmr × qté × P), collatéral USDC
+# (cr = 1) = C + produit − frais − intérêts  =>  formule short avec MMR_eff = mmr/θ.
+# --------------------------------------------------------------------------- #
+def spot_margin_mmr(borrow_mmr: float, collateral_ratio: float, threshold: float) -> tuple[float, float]:
+    """MMR équivalents (long, short) de la liquidation spot sur marge."""
+    return 1.0 - collateral_ratio / (1.0 + borrow_mmr / threshold), borrow_mmr / threshold

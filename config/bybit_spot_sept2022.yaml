@@ -1,0 +1,28 @@
+# Surcharge : Bybit EU spot sur marge croisée (SOLUSDC), départ 1er septembre 2022.
+# Pas de perpétuel sur Bybit EU : achat spot avec emprunt USDC automatique (levier compte max x10).
+#   frais 0,25 % par ordre (limite et marché), intérêts USDC 8,45 %/an sur la dette seulement,
+#   liquidation au niveau du compte (taux MM ≥ 80 %, SOL décoté à 95 %).
+# S'utilise comme config/depuis_sept2022.yaml (mêmes dates de validation).
+simulation:
+  start: "2022-09-01"
+
+costs:
+  venue: spot_margin
+  fee_limit: 0.0025
+  fee_market: 0.0025
+
+validation:
+  in_sample_end: "2024-06-30 23:00"
+  out_sample_start: "2024-07-01"
+  walk_forward:
+    train_months: 12
+    test_months: 6
+    step_months: 6
+
+montecarlo:
+  start: "2022-09-01"
+
+runtime:
+  results_dir: results_bybit_spot
+  report_path: reports/rapport_backtest_bybit_spot.html
+  conclusion_path: reports/conclusion_bybit_spot.html

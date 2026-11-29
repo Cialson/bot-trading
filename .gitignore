@@ -5,6 +5,7 @@ data/*.parquet
 results/
 results_2022/
 results_2022_09/
+results_bybit_spot/
 reports/*.html
 !reports/conclusion*.html
 .env

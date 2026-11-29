@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 from . import regimes as rg
-from .backtest import conf_id, label, make_conf, run
+from .backtest import conf_id, label, make_conf, run, venue_params
 from .config import resolve
 from .experiments import load_markets, log
 from .ladder import absorbable_drop
@@ -184,9 +184,9 @@ def short_absorbable_rise(L: float, N: int, mmr: float, safety: float) -> float:
 def short_preview(cfg: dict, mds: dict, bear_daily: dict, regime_name: str) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Fréquence à laquelle la pire hausse ultérieure (dans la période baissière,
     sur l'horizon H) dépasse la hausse absorbable d'une échelle short miroir."""
-    mmr, s = cfg["costs"]["maintenance_margin_rate"], cfg["reference"]["safety_margin"]
-    th = [{"leverage": L, "n_tranches": N, "rise": short_absorbable_rise(L, N, mmr, s),
-           "drop_long": absorbable_drop(float(L), N, mmr, s)}
+    (ml, ms), s = venue_params(cfg["costs"])[0], cfg["reference"]["safety_margin"]
+    th = [{"leverage": L, "n_tranches": N, "rise": short_absorbable_rise(L, N, ms, s),
+           "drop_long": absorbable_drop(float(L), N, ml, s)}
           for L in cfg["variants"]["leverages"] for N in cfg["variants"]["n_tranches"]]
     rows, rallies = [], []
     for a, md in mds.items():

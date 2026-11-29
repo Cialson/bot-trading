@@ -29,7 +29,14 @@ costs:
   slippage_market: 0.0005         # 0,05 % sur les ordres au marché
   slippage_liquidation: 0.01      # 1 % de glissement en cas de liquidation
   ruin_loses_all_engaged: true    # liquidation totale = tout le capital du cycle est perdu
-  maintenance_margin_rate: 0.005  # 0,5 %
+  maintenance_margin_rate: 0.005  # 0,5 % (venue perp)
+  venue: perp                     # perp (perpétuel linéaire, funding) | spot_margin (spot sur marge croisée, intérêts)
+  spot_margin:                    # utilisé si venue = spot_margin (voir ladder.spot_margin_mmr)
+    borrow_rate_annual: 0.0845    # intérêts sur la dette USDC (long), taux Bybit EU 2026-10 (horaire = annuel / 8760)
+    borrow_rate_annual_base: 0.0122  # intérêts sur le SOL emprunté (short)
+    borrow_mmr: 0.05              # taux de marge de maintien de l'emprunt (palier 1) — HYPOTHÈSE, à lire sur le compte
+    collateral_ratio: 0.95        # décote du SOL détenu (Bybit, < 26 000 SOL)
+    liquidation_mmr: 0.8          # liquidation spot quand le taux MM du compte atteint 80 %
   funding_source: binance         # binance | constant
   funding_default_annual: 0.10    # 10 %/an payé par les longs (avant l'historique ou si constant)
 

@@ -16,6 +16,10 @@ Ordre de traitement dans une bougie, position ouverte :
      tranche n'a été remplie dans la bougie (on ne sait pas si l'extrême
      favorable est venu après le remplissage : on suppose que non) ;
   4. clôture : funding de la bougie (payé si s × taux > 0, reçu sinon), valorisation.
+     Mode `borrow` (spot sur marge) : intérêts d'emprunt à la place du funding,
+     cumulés dans la même variable. Long : dette en devise de cotation =
+     coût + frais + intérêts − C (positive seulement après avoir dépensé C),
+     au taux horaire brate2[0]. Short : dette = qté × clôture au taux brate2[1].
 
 Une sortie et une nouvelle entrée ne peuvent pas avoir lieu dans la même bougie.
 `sides[t]` indique le sens autorisé sur la bougie t (+1, −1 ou 0 = bot coupé).
@@ -54,7 +58,7 @@ def _tp_price(tp_mode, tp_a, tp_b, tp_floor, capital, qty, cost, fees, funding,
 def simulate(o, h, l, c, fund, lvl_long, lvl_short, atr_entry, atr_tp, atr_trail,
              start, end, capital0, frac, stake, reinject, sides, regime_exit, scale,
              lev2, ntr2, safety2, tp_mode2, tp_a2, tp_b2, tp_floor2, trail2, trail_m2, d6_k2,
-             mmr, fee_lim, fee_mkt, slip_mkt, slip_liq, lose_all, trail_floor):
+             mmr2, fee_lim, fee_mkt, slip_mkt, slip_liq, lose_all, trail_floor, borrow, brate2):
     n = len(c)
     equity_curve = np.full(n, np.nan)
     in_pos = np.zeros(n, dtype=np.bool_)
@@ -130,7 +134,7 @@ def simulate(o, h, l, c, fund, lvl_long, lvl_short, atr_entry, atr_tp, atr_trail
                     p1 = fill * (1.0 + s * slip_mkt)
                     C = (min(equity, stake) if stake > 0.0 else equity * frac) * sc
                     reserve = equity - C
-                    prices, qtys, _liqs = build_ladder_side(p1, C, lev2[k], n_tr, mmr, safety2[k], s)
+                    prices, qtys, _liqs = build_ladder_side(p1, C, lev2[k], n_tr, mmr2[k], safety2[k], s)
                     qty = qtys[0]
                     cost = qty * p1
                     fees = cost * fee_mkt
@@ -188,7 +192,7 @@ def simulate(o, h, l, c, fund, lvl_long, lvl_short, atr_entry, atr_tp, atr_trail
                         exit_type = EXIT_TRAIL
                 if exit_type == 0:
                     while True:
-                        liq = liquidation_price_side(cost, C - fees - funding, qty, mmr, s)
+                        liq = liquidation_price_side(cost, C - fees - funding, qty, mmr2[k], s)
                         if filled < n_tr and s * (prices[filled] - adv) > 0.0 and s * (prices[filled] - liq) > 0.0:
                             px = prices[filled] if s * (o[t] - prices[filled]) > 0.0 else o[t]
                             q = qtys[filled]
@@ -264,8 +268,16 @@ def simulate(o, h, l, c, fund, lvl_long, lvl_short, atr_entry, atr_tp, atr_trail
                     injected += capital0
                 equity_curve[t] = equity
                 continue
-            # 4. clôture : funding horaire (s × taux > 0 : payé), valorisation
-            funding += s * qty * c[t] * fund[t]
+            # 4. clôture : funding horaire (s × taux > 0 : payé) ou intérêts d'emprunt, valorisation
+            if borrow:
+                if s > 0:
+                    debt = cost + fees + funding - C
+                    if debt > 0.0:
+                        funding += debt * brate2[0]
+                else:
+                    funding += qty * c[t] * brate2[1]
+            else:
+                funding += s * qty * c[t] * fund[t]
             in_pos[t] = True
             equity_curve[t] = reserve + C - fees - funding + s * (qty * c[t] - cost)
         else:

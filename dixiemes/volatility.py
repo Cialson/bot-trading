@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from .backtest import label, run
+from .backtest import label, run, venue_params
 from .ladder import absorbable_drop
 from .metrics import max_drawdown
 from .signals import MarketData, market_from_frame
@@ -71,7 +71,7 @@ def forward_drops(md: MarketData, horizons_months: list[int]) -> pd.DataFrame:
 
 
 def liquidation_thresholds(cfg: dict) -> pd.DataFrame:
-    mmr = cfg["costs"]["maintenance_margin_rate"]
+    mmr = float(venue_params(cfg["costs"])[0][0])
     s = cfg["reference"]["safety_margin"]
     rows = [{"leverage": L, "n_tranches": N, "threshold": absorbable_drop(float(L), N, mmr, s),
              "threshold_theory": absorbable_drop(float(L), N, 0.0, 0.0)}

@@ -11,6 +11,7 @@ import pandas as pd
 
 from .data import TF_DELTA, WARMUP  # noqa: F401  (WARMUP réexporté)
 from .engine import TP_ATR, TP_DEGRESSIVE, TP_FIXED, simulate
+from .ladder import spot_margin_mmr
 from .metrics import compute_metrics
 from .signals import MarketData, anti_top_key, entry_levels, entry_scale, trigger_key
 
@@ -54,6 +55,20 @@ def _tp_params(spec: dict, cfg: dict):
         mode, a, b, fl, _, _ = _tp_params(spec["base"], cfg)
         return mode, a, b, fl, True, spec["m"]
     raise ValueError(f"TP inconnu : {t}")
+
+
+def venue_params(costs: dict) -> tuple[np.ndarray, bool, np.ndarray]:
+    """-> (MMR par sens [long, short], mode emprunt, taux d'intérêt horaires [long, short]).
+
+    `costs.venue` : perp (perpétuel linéaire : MMR + funding) ou spot_margin
+    (spot sur marge croisée : liquidation au niveau du compte, intérêts d'emprunt)."""
+    if costs.get("venue", "perp") == "spot_margin":
+        sm = costs["spot_margin"]
+        mmr = spot_margin_mmr(sm["borrow_mmr"], sm["collateral_ratio"], sm["liquidation_mmr"])
+        rates = (sm["borrow_rate_annual"] / 8760.0, sm["borrow_rate_annual_base"] / 8760.0)
+        return np.array(mmr, dtype=np.float64), True, np.array(rates, dtype=np.float64)
+    mmr = float(costs["maintenance_margin_rate"])
+    return np.array([mmr, mmr]), False, np.zeros(2)
 
 
 def _ts(x) -> pd.Timestamp:
@@ -145,6 +160,7 @@ def run(md: MarketData, conf: dict, cfg: dict, start=None, end=None,
         lvl_short, ps = np.full(n, np.nan), pl
     arr = lambda i, dt: np.array([pl[i], ps[i]], dtype=dt)
     o, h, l, c = md.arrays
+    mmr2, borrow, brate2 = venue_params(costs)
     out = simulate(o, h, l, c, md.funding, lvl_long, lvl_short, md.feat("atr_1h"), md.feat("atr_1d"),
                    md.feat("atr_1h" if cfg["tp_options"]["trail_atr_tf"] == "1h" else "atr_1d"),
                    i0, i1, float(capital0), float(sim["capital_fraction_per_cycle"]),
@@ -153,9 +169,10 @@ def run(md: MarketData, conf: dict, cfg: dict, start=None, end=None,
                    arr(0, np.float64), arr(1, np.int64), arr(2, np.float64), arr(3, np.int64),
                    arr(4, np.float64), arr(5, np.float64), arr(6, np.float64), arr(7, np.bool_),
                    arr(8, np.float64), arr(9, np.float64),
-                   float(costs["maintenance_margin_rate"]), float(costs["fee_limit"]), float(costs["fee_market"]),
+                   mmr2, float(costs["fee_limit"]), float(costs["fee_market"]),
                    float(costs["slippage_market"]), float(costs["slippage_liquidation"]),
-                   bool(costs["ruin_loses_all_engaged"]), float(cfg["tp_options"]["trail_floor_net"]))
+                   bool(costs["ruin_loses_all_engaged"]), float(cfg["tp_options"]["trail_floor_net"]),
+                   borrow, brate2)
     (eq, in_pos, ncy, cs, ce, cf, ct, ccap, cpnl, cfee, cfund, cent, cex, cmae, ceqb, injected, cside) = out
     sl = slice(i0, i1)
     equity = pd.Series(eq[sl], index=idx[sl])

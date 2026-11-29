@@ -23,6 +23,7 @@ python -m dixiemes bull         # bot actif seulement en phase haussière -> rep
 python -m dixiemes switch       # bascule long / short -> reports/rapport_bascule.html (≈ 2 min)
 # variantes 2022 → : ajouter --config config/depuis_2022.yaml (rapports *_2022.html, results_2022/)
 python -m dixiemes best --config config/depuis_sept2022.yaml   # palmarès + contrôles (≈ 6 min)
+python -m dixiemes.production --config config/bybit_spot_sept2022.yaml   # stratégie de production + grille (spot sur marge)
 python -m pytest                # tests (tranches, liquidation, TP, ordre intra-bougie, lookahead)
 ```
 
@@ -69,6 +70,12 @@ Tous les paramètres sont dans `config/default.yaml` ; `--config autre.yaml` fus
 
 Une configuration de stratégie est un dict :
 `{trigger: {type: D1, ref: prev_close, drop: 0.02}, tp: {type: T1, target: 0.02}, leverage: 5, n_tranches: 10, safety_margin: 0.005}`.
+Plateforme (`costs.venue`) : `perp` (perpétuel linéaire, MMR + funding) ou `spot_margin` (spot sur marge croisée
+Bybit EU, seul produit à levier disponible : intérêts sur la dette USDC seulement, liquidation au niveau du compte
+quand le taux MM ≥ `liquidation_mmr`, SOL décoté). La liquidation spot se ramène aux formules perp avec des MMR
+équivalents par sens (`ladder.spot_margin_mmr`, `backtest.venue_params`) ; le moteur reçoit `mmr2`, `borrow`, `brate2`.
+`config/bybit_spot_sept2022.yaml` : frais 0,25 %, départ sept. 2022, `results_bybit_spot/`.
+
 Clé optionnelle `anti_top` (filtre anti-sommet, long seulement, `signals.entry_scale`) :
 `{type: rise, hours: 168, max: 0.5, scale: 0.5}` (hausse depuis le plus bas des `hours` dernières heures),
 `{type: ext, days: 20, max: 0.35, scale: 0}` (écart à la SMA journalière) ou `{type: rsi, n: 14, max: 70, scale: 0}` ;

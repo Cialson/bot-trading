@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 from . import regimes as rg
-from .backtest import conf_id, label, make_conf, run, side_conf
+from .backtest import conf_id, label, make_conf, run, side_conf, venue_params
 from .bull import regime_definitions
 from .config import resolve
 from .experiments import load_markets, log, periods
@@ -162,10 +162,10 @@ def run_switch(cfg: dict) -> dict:
     sym = [make_conf(ref, leverage=L, n_tranches=N) for L in Ls for N in Ns]
 
     # seuils
-    mmr, sm = cfg["costs"]["maintenance_margin_rate"], ref["safety_margin"]
+    (ml, ms), sm = venue_params(cfg["costs"])[0], ref["safety_margin"]
     R["thresholds"] = pd.DataFrame([{"leverage": L, "n_tranches": N,
-                                     "long_drop": absorbable_move(float(L), N, mmr, sm, 1),
-                                     "short_rise": absorbable_move(float(L), N, mmr, sm, -1)} for L in Ls for N in Ns])
+                                     "long_drop": absorbable_move(float(L), N, ml, sm, 1),
+                                     "short_rise": absorbable_move(float(L), N, ms, sm, -1)} for L in Ls for N in Ns])
 
     log(f"Bascule : grille symétrique ({len(defs)} régimes × 3 modes × {len(sym)} configs × {len(mds)} actifs × 3 périodes)")
     R["sym"] = grid_runs(cfg, mds, defs, sym, MODES, pers)

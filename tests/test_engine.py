@@ -13,7 +13,7 @@ CAP = 10_000.0
 def sim(bars, levels=None, lev=5.0, n=10, mmr=0.005, safety=0.005, fee_lim=0.0002, fee_mkt=0.0005,
         slip=0.0, slip_liq=0.0, fund=0.0, tp_mode=TP_FIXED, tp_a=0.02, tp_b=0.0, tp_floor=0.005,
         trail=False, m=1.0, atr=1.0, reinject=False, d6=0.0, active=None, regime_exit=1,
-        sides=None, short_levels=None, stake=0.0, cap=CAP, scale=None):
+        sides=None, short_levels=None, stake=0.0, cap=CAP, scale=None, borrow=False, brate=0.0):
     b = np.asarray(bars, float)
     o, h, l, c = b[:, 0].copy(), b[:, 1].copy(), b[:, 2].copy(), b[:, 3].copy()
     nb = len(c)
@@ -31,7 +31,7 @@ def sim(bars, levels=None, lev=5.0, n=10, mmr=0.005, safety=0.005, fee_lim=0.000
                    np.ones(nb) if scale is None else np.asarray(scale, float),
                    two(lev), two(n, np.int64), two(safety), two(tp_mode, np.int64), two(tp_a), two(tp_b),
                    two(tp_floor), two(trail, np.bool_), two(m), two(d6),
-                   mmr, fee_lim, fee_mkt, slip, slip_liq, True, 0.005)
+                   two(mmr), fee_lim, fee_mkt, slip, slip_liq, True, 0.005, borrow, two(brate))
     keys = ["eq", "inpos", "ncy", "start", "end", "filled", "type", "cap", "pnl", "fees", "fund",
             "entry", "exit", "mae", "eqb", "injected", "side"]
     return dict(zip(keys, out))
@@ -242,3 +242,19 @@ def test_switch_long_to_short_closes_and_reopens():
     r = sim(bars, levels=lv, short_levels=lv, sides=sides)
     assert r["side"][0] == 1 and r["type"][0] == EXIT_REGIME and r["end"][0] == 2
     assert r["ncy"] >= 2 and r["side"][1] == -1 and r["start"][1] == 3
+
+
+def test_spot_margin_interest_only_on_borrowed_amount():
+    """Spot sur marge : pas d'intérêts tant que C n'est pas dépensé, puis taux × dette."""
+    flat = [(100, 100.5, 99.5, 100)] * 5
+    r = sim(flat, lev=4.0, n=10, fee_lim=0.0, fee_mkt=0.0, borrow=True, brate=0.001)
+    assert r["type"][0] == EXIT_END and r["filled"][0] == 1 and r["fund"][0] == 0.0
+    # chute qui remplit les tranches 2 et 3 : notionnel 1,2 C > C -> dette
+    ladder = build_ladder(100.0, CAP, 4.0, 10, 0.005, 0.005)[0]
+    low = (ladder[2] - 0.01)
+    bars = [(100, 100.5, 99.5, 100), (100, 100, low, low + 0.5)] + [(low + 0.5, low + 1, low, low + 0.5)] * 2
+    r = sim(bars, lev=4.0, n=10, fee_lim=0.0, fee_mkt=0.0, borrow=True, brate=0.001)
+    assert r["filled"][0] == 3
+    debt = 3 * 0.4 * CAP - CAP
+    # intérêts à la clôture des bougies 2 et 3 (la dernière bougie ferme le cycle), dette capitalisée
+    assert r["fund"][0] == pytest.approx(debt * 0.001 + debt * 1.001 * 0.001)

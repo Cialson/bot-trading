@@ -75,7 +75,7 @@ def test_degressive_target():
 
 
 # ---- versions génériques long / short ----------------------------------------
-from dixiemes.ladder import (absorbable_move, build_ladder_side, liquidation_price_side, net_pnl_side,
+from dixiemes.ladder import (absorbable_move, build_ladder_side, liquidation_price_side, net_pnl_side, spot_margin_mmr,
                              tp_price_side)
 
 
@@ -111,3 +111,16 @@ def test_short_tp_gives_exact_net_target_and_is_below_average():
     p = tp_price_side(qty, cost, fees, funding, 20.0, 0.0002, -1)
     assert net_pnl_side(p, qty, cost, fees, funding, 0.0002, -1) == pytest.approx(20.0)
     assert p < cost / qty
+
+
+def test_spot_margin_liquidation_matches_account_mm_rate():
+    """Au prix de liquidation, taux MM du compte = mmr × dette / (cr × valeur SOL − dette) = seuil."""
+    bmmr, cr, th = 0.05, 0.95, 0.8
+    ml, ms = spot_margin_mmr(bmmr, cr, th)
+    C, cost, fees, qty = 1000.0, 3000.0, 7.5, 30.0
+    p = liquidation_price_side(cost, C - fees, qty, ml, 1)
+    debt = cost + fees - C
+    assert bmmr * debt / (cr * qty * p - debt) == pytest.approx(th)
+    # short : dette SOL, collatéral USDC = C + produit − frais
+    p = liquidation_price_side(cost, C - fees, qty, ms, -1)
+    assert bmmr * qty * p / (C + cost - fees - qty * p) == pytest.approx(th)
